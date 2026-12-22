@@ -1,10 +1,11 @@
+
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <!-- PASTE YOUR APPS SCRIPT WEB APP URL INSIDE content="" BELOW -->
-<meta name="apps-script-url" content=https://script.google.com/macros/s/AKfycbyLPH-BDTdptZ9BGk1LsLx3K5Y6tHeoMa5fT-X-OpiAvfbSUc5Z4O7QXzIjIvr7jgB8/exec>
+<meta name="apps-script-url" content=https://script.google.com/macros/s/AKfycbyGCg5tDwJygO6lFbF5JDePH3258I1U73INABuw29HElYIhCG81Mmiirtw1ERGY2_9x/exec>
 <title>SpiderX Client Onboarding</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Inter+Tight:wght@400;500;600;700&display=swap">
 <style>
@@ -221,7 +222,7 @@ textarea#out{min-height:160px;font-size:13px}
     const last=n===steps.length-1;
     rail.forEach((r,k)=>r.classList.toggle('on',k<=Math.min(n,6)));
     document.getElementById('stepname').textContent=steps[n].dataset.step;
-    document.getElementById('stepcount').textContent= last?'All done':'Step '+(n+1)+' of 7';
+    document.getElementById('stepcount').textContent= last?'Review':'Step '+(n+1)+' of 7';
     back.disabled=n===0; next.textContent= last?'Submit': (n===steps.length-2?'Review':'Next');
     err.textContent=''; if(last) buildReview();
     window.scrollTo({top:0,behavior:'smooth'});
@@ -251,7 +252,11 @@ textarea#out{min-height:160px;font-size:13px}
       if(el.type==='radio'){ if(el.checked) d[el.name]=el.value; else if(!(el.name in d)) d[el.name]=''; } else d[el.name]=el.value.trim(); } return d; }
   next.addEventListener('click',async()=>{
     if(i===steps.length-1){
-      if(!SCRIPT_URL || SCRIPT_URL.indexOf('script.google.com')===-1){ err.textContent='This form is not connected yet: paste your Apps Script URL in SCRIPT_URL.'; return; }
+      let endpoint;
+      try { endpoint=new URL(SCRIPT_URL); } catch(e) {}
+      if(!endpoint || endpoint.hostname!=='script.google.com' || !/^\/macros\/s\/[^/]+\/exec\/?$/.test(endpoint.pathname)){
+        err.textContent='This form is not connected yet. Add the deployed Apps Script Web app URL ending in /exec to the apps-script-url meta tag at the top of index.html.'; return;
+      }
       next.disabled=true; back.disabled=true; next.textContent='Sending…'; err.textContent='';
       try{
         await fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',body:new URLSearchParams(collect())});
